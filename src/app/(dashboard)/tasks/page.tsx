@@ -1,34 +1,30 @@
+"use client"
+
 import { Button } from "@/components/ui/button"
 import { Plus, CheckSquare, Clock, AlertCircle } from "lucide-react"
 import { Card, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
 
-const tasks = [
-  {
-    id: "1",
-    title: "Review Design Mockups",
-    project: "E-Commerce Website Redesign",
-    dueDate: "Today",
-    priority: "high",
-    status: "in_progress"
-  },
-  {
-    id: "2",
-    title: "Send Proposal",
-    project: "Mobile App Development",
-    dueDate: "Tomorrow",
-    priority: "medium",
-    status: "todo"
-  },
-  {
-    id: "3",
-    title: "Client Kickoff Meeting Setup",
-    project: "Brand Identity Refresh",
-    dueDate: "Next Week",
-    priority: "low",
-    status: "todo"
-  }
-]
+const tasks: any[] = []
+
 
 export default function TasksPage() {
   return (
@@ -40,10 +36,62 @@ export default function TasksPage() {
             Keep track of your to-dos across all clients and projects.
           </p>
         </div>
-        <Button>
-          <Plus className="mr-2 h-4 w-4" />
-          Add Task
-        </Button>
+        <Dialog>
+          <DialogTrigger asChild>
+            <Button>
+              <Plus className="mr-2 h-4 w-4" />
+              Add Task
+            </Button>
+          </DialogTrigger>
+          <DialogContent className="sm:max-w-[425px]">
+            <DialogHeader>
+              <DialogTitle>Add Task</DialogTitle>
+              <DialogDescription>
+                Create a new task and assign it to a project.
+              </DialogDescription>
+            </DialogHeader>
+            <div className="grid gap-4 py-4">
+              <div className="grid gap-2">
+                <Label htmlFor="title">Task Title</Label>
+                <Input id="title" placeholder="e.g. Review designs" />
+              </div>
+              <div className="grid gap-2">
+                <Label htmlFor="project">Project</Label>
+                <Select>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Select project" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="1">E-Commerce Website Redesign</SelectItem>
+                    <SelectItem value="2">Mobile App Development</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                <div className="grid gap-2">
+                  <Label htmlFor="priority">Priority</Label>
+                  <Select defaultValue="medium">
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select priority" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="low">Low</SelectItem>
+                      <SelectItem value="medium">Medium</SelectItem>
+                      <SelectItem value="high">High</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="grid gap-2">
+                  <Label htmlFor="dueDate">Due Date</Label>
+                  <Input id="dueDate" type="date" />
+                </div>
+              </div>
+            </div>
+            <DialogFooter>
+              <Button type="submit">Save Task</Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
       </div>
 
       <div className="grid gap-6 md:grid-cols-3">
@@ -56,12 +104,17 @@ export default function TasksPage() {
               <span className="h-2 w-2 rounded-full bg-muted-foreground" />
               To Do
             </h3>
-            <span className="text-muted-foreground text-sm">2</span>
+            <span className="text-muted-foreground text-sm">{tasks.filter(t => t.status === "todo").length}</span>
           </div>
           
           <div className="space-y-3">
-            {tasks.filter(t => t.status === "todo").map(task => (
-              <Card key={task.id} className="cursor-pointer hover:border-primary/50 transition-colors">
+            {tasks.filter(t => t.status === "todo").length === 0 ? (
+              <div className="p-4 text-center border rounded-md border-dashed">
+                <p className="text-muted-foreground text-sm">No tasks</p>
+              </div>
+            ) : (
+              tasks.filter(t => t.status === "todo").map(task => (
+                <Card key={task.id} className="cursor-pointer hover:border-primary/50 transition-colors">
                 <CardContent className="p-4 space-y-3">
                   <div className="flex justify-between items-start gap-2">
                     <p className="font-medium text-sm leading-tight">{task.title}</p>
@@ -87,12 +140,17 @@ export default function TasksPage() {
               <span className="h-2 w-2 rounded-full bg-primary" />
               In Progress
             </h3>
-            <span className="text-muted-foreground text-sm">1</span>
+            <span className="text-muted-foreground text-sm">{tasks.filter(t => t.status === "in_progress").length}</span>
           </div>
           
           <div className="space-y-3">
-            {tasks.filter(t => t.status === "in_progress").map(task => (
-              <Card key={task.id} className="cursor-pointer border-primary/20 bg-primary/5 hover:border-primary/50 transition-colors">
+            {tasks.filter(t => t.status === "in_progress").length === 0 ? (
+              <div className="p-4 text-center border rounded-md border-dashed">
+                <p className="text-muted-foreground text-sm">No tasks</p>
+              </div>
+            ) : (
+              tasks.filter(t => t.status === "in_progress").map(task => (
+                <Card key={task.id} className="cursor-pointer border-primary/20 bg-primary/5 hover:border-primary/50 transition-colors">
                 <CardContent className="p-4 space-y-3">
                   <div className="flex justify-between items-start gap-2">
                     <p className="font-medium text-sm leading-tight">{task.title}</p>

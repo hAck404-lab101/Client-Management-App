@@ -18,7 +18,7 @@ import {
   Building2,
 } from "lucide-react"
 
-const sidebarItems = [
+export const sidebarItems = [
   { name: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
   { name: "Clients", href: "/clients", icon: Users },
   { name: "Projects", href: "/projects", icon: FolderKanban },

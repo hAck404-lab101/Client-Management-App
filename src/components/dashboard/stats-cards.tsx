@@ -7,26 +7,26 @@ import { Users, FolderKanban, FileText, CreditCard } from "lucide-react"
 const stats = [
   {
     title: "Total Clients",
-    value: "24",
-    description: "+2 from last month",
+    value: "0",
+    description: "Ready for your first client",
     icon: Users,
   },
   {
     title: "Active Projects",
-    value: "12",
-    description: "4 awaiting your review",
+    value: "0",
+    description: "Start a new project",
     icon: FolderKanban,
   },
   {
     title: "Pending Forms",
-    value: "3",
-    description: "2 expiring soon",
+    value: "0",
+    description: "No pending forms",
     icon: FileText,
   },
   {
     title: "Outstanding Payments",
-    value: "$4,500",
-    description: "Across 3 invoices",
+    value: "$0.00",
+    description: "All payments caught up",
     icon: CreditCard,
   },
 ]

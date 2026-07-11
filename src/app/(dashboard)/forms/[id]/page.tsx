@@ -21,36 +21,14 @@ import {
 
 const form = {
   id: "1",
-  title: "Website Intake Form",
-  description: "Standard questions for new website projects.",
-  status: "published",
-  token: "frm_12345abcde",
-  responses: 3
+  title: "Form Title",
+  description: "Form description goes here.",
+  status: "draft",
+  token: "frm_new",
+  responses: 0
 }
 
-const submissions = [
-  {
-    id: "101",
-    clientName: "Alice Smith",
-    clientEmail: "alice@acme.com",
-    submittedAt: "2 hours ago",
-    status: "reviewed"
-  },
-  {
-    id: "102",
-    clientName: "Bob Jones",
-    clientEmail: "bob@globex.com",
-    submittedAt: "1 day ago",
-    status: "new"
-  },
-  {
-    id: "103",
-    clientName: "Charlie Brown",
-    clientEmail: "charlie@soylent.com",
-    submittedAt: "3 days ago",
-    status: "reviewed"
-  }
-]
+const submissions: any[] = []
 
 export default function FormDetailsPage({ params }: { params: { id: string } }) {
   return (
@@ -95,51 +73,61 @@ export default function FormDetailsPage({ params }: { params: { id: string } }) 
         <div className="p-4 border-b bg-muted/20">
           <h2 className="font-semibold text-lg">Submissions ({form.responses})</h2>
         </div>
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Client</TableHead>
-              <TableHead>Email</TableHead>
-              <TableHead>Submitted</TableHead>
-              <TableHead>Status</TableHead>
-              <TableHead className="w-[70px]"></TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {submissions.map((sub) => (
-              <TableRow key={sub.id}>
-                <TableCell className="font-medium">{sub.clientName}</TableCell>
-                <TableCell>{sub.clientEmail}</TableCell>
-                <TableCell className="text-muted-foreground">{sub.submittedAt}</TableCell>
-                <TableCell>
-                  <Badge variant={sub.status === "new" ? "default" : "outline"} className="capitalize">
-                    {sub.status}
-                  </Badge>
-                </TableCell>
-                <TableCell>
-                  <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                      <Button variant="ghost" className="h-8 w-8 p-0">
-                        <span className="sr-only">Open menu</span>
-                        <MoreHorizontal className="h-4 w-4" />
-                      </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end">
-                      <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                      <DropdownMenuItem>
-                        <Eye className="mr-2 h-4 w-4" /> View answers
-                      </DropdownMenuItem>
-                      <DropdownMenuSeparator />
-                      <DropdownMenuItem className="text-destructive">
-                        Delete submission
-                      </DropdownMenuItem>
-                    </DropdownMenuContent>
-                  </DropdownMenu>
-                </TableCell>
+        <div className="overflow-x-auto">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Client</TableHead>
+                <TableHead>Email</TableHead>
+                <TableHead>Submitted</TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead className="w-[70px]"></TableHead>
               </TableRow>
-            ))}
-          </TableBody>
-        </Table>
+            </TableHeader>
+            <TableBody>
+              {submissions.length === 0 ? (
+                <TableRow>
+                  <TableCell colSpan={5} className="text-center py-12 text-muted-foreground">
+                    No submissions yet.
+                  </TableCell>
+                </TableRow>
+              ) : (
+                submissions.map((sub) => (
+                  <TableRow key={sub.id}>
+                    <TableCell className="font-medium">{sub.clientName}</TableCell>
+                    <TableCell>{sub.clientEmail}</TableCell>
+                    <TableCell className="text-muted-foreground">{sub.submittedAt}</TableCell>
+                    <TableCell>
+                      <Badge variant={sub.status === "new" ? "default" : "outline"} className="capitalize">
+                        {sub.status}
+                      </Badge>
+                    </TableCell>
+                    <TableCell>
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button variant="ghost" className="h-8 w-8 p-0">
+                            <span className="sr-only">Open menu</span>
+                            <MoreHorizontal className="h-4 w-4" />
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end">
+                          <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                          <DropdownMenuItem>
+                            <Eye className="mr-2 h-4 w-4" /> View answers
+                          </DropdownMenuItem>
+                          <DropdownMenuSeparator />
+                          <DropdownMenuItem className="text-destructive">
+                            Delete submission
+                          </DropdownMenuItem>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    </TableCell>
+                  </TableRow>
+                ))
+              )}
+            </TableBody>
+          </Table>
+        </div>
       </div>
     </div>
   )

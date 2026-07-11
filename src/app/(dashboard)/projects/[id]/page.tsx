@@ -7,15 +7,15 @@ import { Progress } from "@/components/ui/progress"
 
 const project = {
   id: "1",
-  name: "E-Commerce Website Redesign",
-  client: "Acme Corp",
+  name: "New Project",
+  client: "Client Name",
   clientId: "1",
-  status: "in_progress",
-  progress: 65,
-  dueDate: "Oct 15, 2026",
-  budget: "$8,500",
-  description: "Complete redesign of the main e-commerce storefront including mobile responsiveness and new checkout flow.",
-  startDate: "Sep 01, 2026"
+  status: "planning",
+  progress: 0,
+  dueDate: "TBD",
+  budget: "$0",
+  description: "Project description goes here.",
+  startDate: "TBD"
 }
 
 export default function ProjectDetailsPage({ params }: { params: { id: string } }) {
@@ -104,26 +104,8 @@ export default function ProjectDetailsPage({ params }: { params: { id: string } 
                 </div>
                 
                 <div className="space-y-3">
-                  <div className="flex items-center justify-between p-3 border rounded-md bg-muted/30">
-                    <div className="flex items-center gap-3">
-                      <CheckCircle2 className="h-5 w-5 text-primary" />
-                      <span className="font-medium line-through text-muted-foreground">Initial Design Mockups</span>
-                    </div>
-                    <Badge variant="outline">Completed</Badge>
-                  </div>
-                  <div className="flex items-center justify-between p-3 border rounded-md">
-                    <div className="flex items-center gap-3">
-                      <Clock className="h-5 w-5 text-muted-foreground" />
-                      <span className="font-medium">Frontend Development</span>
-                    </div>
-                    <Badge>In Progress</Badge>
-                  </div>
-                  <div className="flex items-center justify-between p-3 border rounded-md border-dashed">
-                    <div className="flex items-center gap-3">
-                      <div className="h-5 w-5 rounded-full border-2 border-muted-foreground" />
-                      <span className="font-medium text-muted-foreground">Backend Integration</span>
-                    </div>
-                    <Badge variant="secondary">To Do</Badge>
+                  <div className="p-8 text-center border rounded-md border-dashed">
+                    <p className="text-muted-foreground text-sm">No tasks created yet.</p>
                   </div>
                 </div>
               </TabsContent>

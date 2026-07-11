@@ -25,24 +25,7 @@ import { Badge } from "@/components/ui/badge"
 import Link from "next/link"
 
 // Placeholder data until we connect to Supabase
-const clients = [
-  {
-    id: "1",
-    name: "Alice Smith",
-    company: "Acme Corp",
-    email: "alice@acme.com",
-    status: "active",
-    lastActivity: "2 hours ago",
-  },
-  {
-    id: "2",
-    name: "Bob Jones",
-    company: "Globex Inc",
-    email: "bob@globex.com",
-    status: "lead",
-    lastActivity: "5 hours ago",
-  },
-]
+const clients: any[] = []
 
 export function ClientList() {
   const [searchTerm, setSearchTerm] = useState("")
@@ -66,7 +49,7 @@ export function ClientList() {
         </div>
       </div>
 
-      <div className="rounded-md border">
+      <div className="rounded-md border overflow-x-auto">
         <Table>
           <TableHeader>
             <TableRow>

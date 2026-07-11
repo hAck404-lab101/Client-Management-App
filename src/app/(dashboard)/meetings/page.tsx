@@ -1,40 +1,29 @@
+"use client"
+
 import { Button } from "@/components/ui/button"
 import { Plus, Video, MapPin, Calendar as CalendarIcon, Clock } from "lucide-react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
 
-const meetings = [
-  {
-    id: "1",
-    title: "Project Kickoff",
-    client: "Acme Corp",
-    date: "Tomorrow, Oct 12",
-    time: "10:00 AM - 11:00 AM",
-    type: "video",
-    location: "Google Meet",
-    status: "scheduled"
-  },
-  {
-    id: "2",
-    title: "Design Review",
-    client: "Globex Inc",
-    date: "Thursday, Oct 14",
-    time: "2:00 PM - 3:00 PM",
-    type: "video",
-    location: "Zoom",
-    status: "scheduled"
-  },
-  {
-    id: "3",
-    title: "Initial Consultation",
-    client: "Soylent Corp",
-    date: "Yesterday",
-    time: "1:00 PM - 1:30 PM",
-    type: "phone",
-    location: "(555) 123-4567",
-    status: "completed"
-  }
-]
+const meetings: any[] = []
 
 export default function MeetingsPage() {
   return (
@@ -46,61 +35,124 @@ export default function MeetingsPage() {
             Schedule and manage your client appointments and calls.
           </p>
         </div>
-        <Button>
-          <Plus className="mr-2 h-4 w-4" />
-          Schedule Meeting
-        </Button>
+        <Dialog>
+          <DialogTrigger asChild>
+            <Button>
+              <Plus className="mr-2 h-4 w-4" />
+              Schedule Meeting
+            </Button>
+          </DialogTrigger>
+          <DialogContent className="sm:max-w-[425px]">
+            <DialogHeader>
+              <DialogTitle>Schedule Meeting</DialogTitle>
+              <DialogDescription>
+                Set up a new client meeting via Google Meet.
+              </DialogDescription>
+            </DialogHeader>
+            <div className="grid gap-4 py-4">
+              <div className="grid gap-2">
+                <Label htmlFor="title">Meeting Title</Label>
+                <Input id="title" placeholder="e.g. Design Review" />
+              </div>
+              <div className="grid gap-2">
+                <Label htmlFor="client">Client</Label>
+                <Select>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Select client" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="1">Acme Corp</SelectItem>
+                    <SelectItem value="2">Globex Inc</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                <div className="grid gap-2">
+                  <Label htmlFor="date">Date</Label>
+                  <Input id="date" type="date" />
+                </div>
+                <div className="grid gap-2">
+                  <Label htmlFor="time">Time</Label>
+                  <Input id="time" type="time" />
+                </div>
+              </div>
+              <div className="grid gap-2">
+                <Label htmlFor="location">Location / Platform</Label>
+                <Select defaultValue="google_meet">
+                  <SelectTrigger>
+                    <SelectValue placeholder="Select location" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="google_meet">Google Meet</SelectItem>
+                    <SelectItem value="zoom">Zoom</SelectItem>
+                    <SelectItem value="phone">Phone Call</SelectItem>
+                    <SelectItem value="in_person">In Person</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+            <DialogFooter>
+              <Button type="submit">Schedule</Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
       </div>
 
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-        {meetings.map((meeting) => (
-          <Card key={meeting.id}>
-            <CardHeader className="pb-3">
-              <div className="flex items-start justify-between">
-                <div>
-                  <CardTitle className="text-lg">{meeting.title}</CardTitle>
-                  <p className="text-sm text-muted-foreground mt-1">{meeting.client}</p>
+        {meetings.length === 0 ? (
+          <div className="col-span-full p-8 text-center border rounded-md border-dashed">
+            <p className="text-muted-foreground">No meetings scheduled.</p>
+          </div>
+        ) : (
+          meetings.map((meeting) => (
+            <Card key={meeting.id}>
+              <CardHeader className="pb-3">
+                <div className="flex items-start justify-between">
+                  <div>
+                    <CardTitle className="text-lg">{meeting.title}</CardTitle>
+                    <p className="text-sm text-muted-foreground mt-1">{meeting.client}</p>
+                  </div>
+                  <Badge variant={meeting.status === "scheduled" ? "default" : "secondary"}>
+                    {meeting.status}
+                  </Badge>
                 </div>
-                <Badge variant={meeting.status === "scheduled" ? "default" : "secondary"}>
-                  {meeting.status}
-                </Badge>
-              </div>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-3">
-                <div className="flex items-center gap-3 text-sm">
-                  <CalendarIcon className="h-4 w-4 text-muted-foreground shrink-0" />
-                  <span className="font-medium">{meeting.date}</span>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-3">
+                  <div className="flex items-center gap-3 text-sm">
+                    <CalendarIcon className="h-4 w-4 text-muted-foreground shrink-0" />
+                    <span className="font-medium">{meeting.date}</span>
+                  </div>
+                  <div className="flex items-center gap-3 text-sm">
+                    <Clock className="h-4 w-4 text-muted-foreground shrink-0" />
+                    <span>{meeting.time}</span>
+                  </div>
+                  <div className="flex items-center gap-3 text-sm">
+                    {meeting.type === "video" ? (
+                      <Video className="h-4 w-4 text-muted-foreground shrink-0" />
+                    ) : (
+                      <MapPin className="h-4 w-4 text-muted-foreground shrink-0" />
+                    )}
+                    <span className={meeting.type === "video" ? "text-primary hover:underline cursor-pointer" : ""}>
+                      {meeting.location}
+                    </span>
+                  </div>
                 </div>
-                <div className="flex items-center gap-3 text-sm">
-                  <Clock className="h-4 w-4 text-muted-foreground shrink-0" />
-                  <span>{meeting.time}</span>
-                </div>
-                <div className="flex items-center gap-3 text-sm">
-                  {meeting.type === "video" ? (
-                    <Video className="h-4 w-4 text-muted-foreground shrink-0" />
+                
+                <div className="mt-6 flex gap-2">
+                  {meeting.status === "scheduled" ? (
+                    <>
+                      <Button variant="outline" className="w-full">Reschedule</Button>
+                      <Button className="w-full">Join Now</Button>
+                    </>
                   ) : (
-                    <MapPin className="h-4 w-4 text-muted-foreground shrink-0" />
+                    <Button variant="outline" className="w-full">View Notes</Button>
                   )}
-                  <span className={meeting.type === "video" ? "text-primary hover:underline cursor-pointer" : ""}>
-                    {meeting.location}
-                  </span>
                 </div>
-              </div>
-              
-              <div className="mt-6 flex gap-2">
-                {meeting.status === "scheduled" ? (
-                  <>
-                    <Button variant="outline" className="w-full">Reschedule</Button>
-                    <Button className="w-full">Join Now</Button>
-                  </>
-                ) : (
-                  <Button variant="outline" className="w-full">View Notes</Button>
-                )}
-              </div>
-            </CardContent>
-          </Card>
-        ))}
+              </CardContent>
+            </Card>
+          ))
+        )}
       </div>
     </div>
   )

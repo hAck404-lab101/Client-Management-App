@@ -1,10 +1,19 @@
 "use client"
 
 import { useState } from "react"
-import { Plus, GripVertical, Trash2, Settings2 } from "lucide-react"
+import { Plus, GripVertical, Trash2, ChevronLeft, Save, Eye } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog"
+import Link from "next/link"
 import {
   Select,
   SelectContent,
@@ -26,10 +35,10 @@ interface FormField {
   options?: string[]
 }
 
-export function FormBuilder() {
-  const [title, setTitle] = useState("Untitled Form")
-  const [description, setDescription] = useState("")
-  const [fields, setFields] = useState<FormField[]>([
+export function FormBuilder({ initialData }: { initialData?: { title?: string, description?: string, fields?: FormField[] } }) {
+  const [title, setTitle] = useState(initialData?.title || "Untitled Form")
+  const [description, setDescription] = useState(initialData?.description || "")
+  const [fields, setFields] = useState<FormField[]>(initialData?.fields || [
     { id: "1", type: "short_text", label: "Full Name", required: true, placeholder: "John Doe" },
     { id: "2", type: "email", label: "Email Address", required: true, placeholder: "john@example.com" }
   ])
@@ -56,8 +65,101 @@ export function FormBuilder() {
   }
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-      <div className="md:col-span-2 space-y-6">
+    <div className="max-w-5xl mx-auto space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="flex items-center gap-4">
+          <Button variant="ghost" size="icon" asChild className="shrink-0">
+            <Link href="/forms">
+              <ChevronLeft className="h-5 w-5" />
+              <span className="sr-only">Back</span>
+            </Link>
+          </Button>
+          <div>
+            <h1 className="text-3xl font-bold tracking-tight">{initialData ? "Edit Form" : "Create Form"}</h1>
+            <p className="text-muted-foreground">
+              {initialData ? "Update your custom form." : "Build a custom form to collect information from clients."}
+            </p>
+          </div>
+        </div>
+        <div className="flex items-center gap-4">
+          <Dialog>
+            <DialogTrigger asChild>
+              <Button variant="outline">
+                <Eye className="mr-2 h-4 w-4" />
+                Preview
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="sm:max-w-[600px] max-h-[80vh] overflow-y-auto">
+              <DialogHeader>
+                <DialogTitle>Form Preview</DialogTitle>
+                <DialogDescription>
+                  This is how your form will appear to clients.
+                </DialogDescription>
+              </DialogHeader>
+              <div className="space-y-6 py-4">
+                <div>
+                  <h2 className="text-2xl font-bold">{title || "Untitled Form"}</h2>
+                  {description && <p className="text-muted-foreground mt-1">{description}</p>}
+                </div>
+                <div className="space-y-4">
+                  {fields.map((field) => (
+                    <div key={field.id} className="space-y-2">
+                      <Label>
+                        {field.label}
+                        {field.required && <span className="text-destructive ml-1">*</span>}
+                      </Label>
+                      {field.type === "short_text" && <Input placeholder={field.placeholder} />}
+                      {field.type === "long_text" && <Input placeholder={field.placeholder} />}
+                      {field.type === "email" && <Input type="email" placeholder={field.placeholder} />}
+                      {field.type === "phone" && <Input type="tel" placeholder={field.placeholder} />}
+                      {field.type === "dropdown" && (
+                        <Select>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Select an option" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {field.options?.map((opt, i) => (
+                              <SelectItem key={i} value={opt}>{opt}</SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      )}
+                      {field.type === "radio" && (
+                        <div className="space-y-2">
+                          {field.options?.map((opt, i) => (
+                            <div key={i} className="flex items-center gap-2">
+                              <div className="h-4 w-4 rounded-full border border-primary/50" />
+                              <Label className="font-normal">{opt}</Label>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                      {field.type === "checkboxes" && (
+                        <div className="space-y-2">
+                          {field.options?.map((opt, i) => (
+                            <div key={i} className="flex items-center gap-2">
+                              <div className="h-4 w-4 rounded border border-primary/50" />
+                              <Label className="font-normal">{opt}</Label>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
+                <Button className="w-full">Submit</Button>
+              </div>
+            </DialogContent>
+          </Dialog>
+          <Button>
+            <Save className="mr-2 h-4 w-4" />
+            Save Form
+          </Button>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className="md:col-span-2 space-y-6">
         <Card>
           <CardHeader>
             <Input 
@@ -189,6 +291,7 @@ export function FormBuilder() {
           </CardContent>
         </Card>
       </div>
+    </div>
     </div>
   )
 }
