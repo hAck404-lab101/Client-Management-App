@@ -15,10 +15,40 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
+import { FormSchema, FormField } from "./form-types"
 
-export function FormRenderer() {
+interface FormRendererProps {
+  schema: FormSchema
+  onSubmit?: (data: Record<string, any>) => void
+}
+
+export function FormRenderer({ schema, onSubmit }: FormRendererProps) {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [isSuccess, setIsSuccess] = useState(false)
+  const [formValues, setFormValues] = useState<Record<string, any>>({})
+
+  const evaluateCondition = (field: FormField) => {
+    if (!field.condition) return true
+    const depValue = formValues[field.condition.dependentFieldId]
+    const condValue = field.condition.value
+
+    const isArray = Array.isArray(depValue)
+    const strValue = isArray ? depValue.join(",") : String(depValue || "")
+
+    switch (field.condition.operator) {
+      case "equals": 
+        if (isArray) return depValue.includes(condValue)
+        return strValue === condValue
+      case "not_equals": 
+        if (isArray) return !depValue.includes(condValue)
+        return strValue !== condValue
+      case "contains": 
+        return strValue.toLowerCase().includes(condValue.toLowerCase())
+      default: return true
+    }
+  }
+
+  const visibleFields = schema.fields.filter(evaluateCondition)
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
@@ -28,7 +58,19 @@ export function FormRenderer() {
     setTimeout(() => {
       setIsSubmitting(false)
       setIsSuccess(true)
+      if (onSubmit) {
+        // Only submit visible fields
+        const finalData = visibleFields.reduce((acc, field) => {
+          acc[field.label] = formValues[field.id]
+          return acc
+        }, {} as Record<string, any>)
+        onSubmit(finalData)
+      }
     }, 1500)
+  }
+
+  const handleValueChange = (id: string, value: any) => {
+    setFormValues(prev => ({ ...prev, [id]: value }))
   }
 
   if (isSuccess) {
@@ -47,75 +89,129 @@ export function FormRenderer() {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-8">
-      <div className="space-y-2">
-        <Label htmlFor="q1">1. Full Name <span className="text-destructive">*</span></Label>
-        <Input id="q1" placeholder="John Doe" required />
+      <div>
+        <h2 className="text-2xl font-bold">{schema.title || "Untitled Form"}</h2>
+        {schema.description && <p className="text-muted-foreground mt-1">{schema.description}</p>}
       </div>
 
-      <div className="space-y-2">
-        <Label htmlFor="q2">2. Email Address <span className="text-destructive">*</span></Label>
-        <Input id="q2" type="email" placeholder="john@example.com" required />
-      </div>
+      <div className="space-y-6">
+        {visibleFields.map((field) => (
+          <div key={field.id} className="space-y-2">
+            <Label htmlFor={field.id}>
+              {field.label} {field.required && <span className="text-destructive">*</span>}
+            </Label>
 
-      <div className="space-y-2">
-        <Label htmlFor="q3">3. Phone Number</Label>
-        <Input id="q3" type="tel" placeholder="(555) 123-4567" />
-      </div>
+            {field.type === "short_text" && (
+              <Input 
+                id={field.id} 
+                placeholder={field.placeholder} 
+                required={field.required}
+                value={formValues[field.id] || ""}
+                onChange={(e) => handleValueChange(field.id, e.target.value)}
+              />
+            )}
 
-      <div className="space-y-2">
-        <Label>4. What type of project are you looking for? <span className="text-destructive">*</span></Label>
-        <Select required>
-          <SelectTrigger>
-            <SelectValue placeholder="Select project type" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="website">Website Design</SelectItem>
-            <SelectItem value="app">Mobile App</SelectItem>
-            <SelectItem value="branding">Branding</SelectItem>
-            <SelectItem value="marketing">Marketing</SelectItem>
-          </SelectContent>
-        </Select>
-      </div>
+            {field.type === "long_text" && (
+              <Textarea 
+                id={field.id} 
+                placeholder={field.placeholder} 
+                required={field.required}
+                value={formValues[field.id] || ""}
+                onChange={(e) => handleValueChange(field.id, e.target.value)}
+                className="min-h-[100px]"
+              />
+            )}
 
-      <div className="space-y-3">
-        <Label>5. What is your estimated budget?</Label>
-        <RadioGroup defaultValue="b1">
-          <div className="flex items-center space-x-2">
-            <RadioGroupItem value="b1" id="b1" />
-            <Label htmlFor="b1" className="font-normal">Under $1,000</Label>
-          </div>
-          <div className="flex items-center space-x-2">
-            <RadioGroupItem value="b2" id="b2" />
-            <Label htmlFor="b2" className="font-normal">$1,000 - $5,000</Label>
-          </div>
-          <div className="flex items-center space-x-2">
-            <RadioGroupItem value="b3" id="b3" />
-            <Label htmlFor="b3" className="font-normal">$5,000+</Label>
-          </div>
-        </RadioGroup>
-      </div>
+            {field.type === "email" && (
+              <Input 
+                id={field.id} 
+                type="email"
+                placeholder={field.placeholder} 
+                required={field.required}
+                value={formValues[field.id] || ""}
+                onChange={(e) => handleValueChange(field.id, e.target.value)}
+              />
+            )}
 
-      <div className="space-y-3">
-        <Label>6. Which services are you interested in?</Label>
-        <div className="space-y-2">
-          <div className="flex items-center space-x-2">
-            <Checkbox id="s1" />
-            <Label htmlFor="s1" className="font-normal">UI/UX Design</Label>
-          </div>
-          <div className="flex items-center space-x-2">
-            <Checkbox id="s2" />
-            <Label htmlFor="s2" className="font-normal">Frontend Development</Label>
-          </div>
-          <div className="flex items-center space-x-2">
-            <Checkbox id="s3" />
-            <Label htmlFor="s3" className="font-normal">Backend Development</Label>
-          </div>
-        </div>
-      </div>
+            {field.type === "phone" && (
+              <Input 
+                id={field.id} 
+                type="tel"
+                placeholder={field.placeholder} 
+                required={field.required}
+                value={formValues[field.id] || ""}
+                onChange={(e) => handleValueChange(field.id, e.target.value)}
+              />
+            )}
 
-      <div className="space-y-2">
-        <Label htmlFor="q7">7. Please provide any additional details about your project</Label>
-        <Textarea id="q7" placeholder="Tell us about your goals..." className="min-h-[100px]" />
+            {field.type === "number" && (
+              <Input 
+                id={field.id} 
+                type="number"
+                placeholder={field.placeholder} 
+                required={field.required}
+                value={formValues[field.id] || ""}
+                onChange={(e) => handleValueChange(field.id, e.target.value)}
+              />
+            )}
+
+            {field.type === "dropdown" && (
+              <Select 
+                required={field.required}
+                value={formValues[field.id]}
+                onValueChange={(val) => handleValueChange(field.id, val)}
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder={field.placeholder || "Select an option"} />
+                </SelectTrigger>
+                <SelectContent>
+                  {field.options?.map((opt, i) => (
+                    <SelectItem key={i} value={opt}>{opt}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            )}
+
+            {field.type === "radio" && (
+              <RadioGroup 
+                required={field.required}
+                value={formValues[field.id]}
+                onValueChange={(val) => handleValueChange(field.id, val)}
+              >
+                <div className="space-y-2">
+                  {field.options?.map((opt, i) => (
+                    <div key={i} className="flex items-center space-x-2">
+                      <RadioGroupItem value={opt} id={`${field.id}-${i}`} />
+                      <Label htmlFor={`${field.id}-${i}`} className="font-normal">{opt}</Label>
+                    </div>
+                  ))}
+                </div>
+              </RadioGroup>
+            )}
+
+            {field.type === "checkboxes" && (
+              <div className="space-y-2">
+                {field.options?.map((opt, i) => (
+                  <div key={i} className="flex items-center space-x-2">
+                    <Checkbox 
+                      id={`${field.id}-${i}`} 
+                      checked={(formValues[field.id] || []).includes(opt)}
+                      onCheckedChange={(checked) => {
+                        const current = formValues[field.id] || []
+                        if (checked) {
+                          handleValueChange(field.id, [...current, opt])
+                        } else {
+                          handleValueChange(field.id, current.filter((val: string) => val !== opt))
+                        }
+                      }}
+                    />
+                    <Label htmlFor={`${field.id}-${i}`} className="font-normal">{opt}</Label>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        ))}
       </div>
 
       <div className="pt-4">

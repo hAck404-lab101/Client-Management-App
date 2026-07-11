@@ -1,7 +1,7 @@
 "use client"
 
-import { useState } from "react"
-import { Plus, GripVertical, Trash2, ChevronLeft, Save, Eye } from "lucide-react"
+import { useState, useRef } from "react"
+import { Plus, GripVertical, Trash2, ChevronLeft, Save, Eye, Upload } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -24,16 +24,8 @@ import {
 import { Switch } from "@/components/ui/switch"
 import { Label } from "@/components/ui/label"
 
-type FieldType = "short_text" | "long_text" | "email" | "phone" | "number" | "dropdown" | "radio" | "checkboxes"
-
-interface FormField {
-  id: string
-  type: FieldType
-  label: string
-  required: boolean
-  placeholder?: string
-  options?: string[]
-}
+import { FormField, FieldType, Operator } from "./form-types"
+import { FormRenderer } from "./form-renderer"
 
 export function FormBuilder({ initialData }: { initialData?: { title?: string, description?: string, fields?: FormField[] } }) {
   const [title, setTitle] = useState(initialData?.title || "Untitled Form")
@@ -64,6 +56,36 @@ export function FormBuilder({ initialData }: { initialData?: { title?: string, d
     setFields(fields.filter(f => f.id !== id))
   }
 
+  const fileInputRef = useRef<HTMLInputElement>(null)
+
+  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    if (!file) return
+
+    const reader = new FileReader()
+    reader.onload = (e) => {
+      try {
+        const content = e.target?.result as string
+        const parsed = JSON.parse(content)
+        
+        if (parsed.title) setTitle(parsed.title)
+        if (parsed.description !== undefined) setDescription(parsed.description)
+        if (parsed.fields && Array.isArray(parsed.fields)) {
+          setFields(parsed.fields)
+        }
+        
+      } catch (err) {
+        console.error("Failed to parse JSON file", err)
+        alert("Invalid JSON file")
+      }
+      // Reset input
+      if (fileInputRef.current) {
+        fileInputRef.current.value = ''
+      }
+    }
+    reader.readAsText(file)
+  }
+
   return (
     <div className="max-w-5xl mx-auto space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -82,6 +104,17 @@ export function FormBuilder({ initialData }: { initialData?: { title?: string, d
           </div>
         </div>
         <div className="flex items-center gap-4">
+          <input 
+            type="file" 
+            accept=".json" 
+            className="hidden" 
+            ref={fileInputRef} 
+            onChange={handleFileUpload} 
+          />
+          <Button variant="outline" onClick={() => fileInputRef.current?.click()}>
+            <Upload className="mr-2 h-4 w-4" />
+            Import JSON
+          </Button>
           <Dialog>
             <DialogTrigger asChild>
               <Button variant="outline">
@@ -96,58 +129,8 @@ export function FormBuilder({ initialData }: { initialData?: { title?: string, d
                   This is how your form will appear to clients.
                 </DialogDescription>
               </DialogHeader>
-              <div className="space-y-6 py-4">
-                <div>
-                  <h2 className="text-2xl font-bold">{title || "Untitled Form"}</h2>
-                  {description && <p className="text-muted-foreground mt-1">{description}</p>}
-                </div>
-                <div className="space-y-4">
-                  {fields.map((field) => (
-                    <div key={field.id} className="space-y-2">
-                      <Label>
-                        {field.label}
-                        {field.required && <span className="text-destructive ml-1">*</span>}
-                      </Label>
-                      {field.type === "short_text" && <Input placeholder={field.placeholder} />}
-                      {field.type === "long_text" && <Input placeholder={field.placeholder} />}
-                      {field.type === "email" && <Input type="email" placeholder={field.placeholder} />}
-                      {field.type === "phone" && <Input type="tel" placeholder={field.placeholder} />}
-                      {field.type === "dropdown" && (
-                        <Select>
-                          <SelectTrigger>
-                            <SelectValue placeholder="Select an option" />
-                          </SelectTrigger>
-                          <SelectContent>
-                            {field.options?.map((opt, i) => (
-                              <SelectItem key={i} value={opt}>{opt}</SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                      )}
-                      {field.type === "radio" && (
-                        <div className="space-y-2">
-                          {field.options?.map((opt, i) => (
-                            <div key={i} className="flex items-center gap-2">
-                              <div className="h-4 w-4 rounded-full border border-primary/50" />
-                              <Label className="font-normal">{opt}</Label>
-                            </div>
-                          ))}
-                        </div>
-                      )}
-                      {field.type === "checkboxes" && (
-                        <div className="space-y-2">
-                          {field.options?.map((opt, i) => (
-                            <div key={i} className="flex items-center gap-2">
-                              <div className="h-4 w-4 rounded border border-primary/50" />
-                              <Label className="font-normal">{opt}</Label>
-                            </div>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                  ))}
-                </div>
-                <Button>Submit</Button>
+              <div className="py-4">
+                <FormRenderer schema={{ title, description, fields }} />
               </div>
             </DialogContent>
           </Dialog>
@@ -242,6 +225,68 @@ export function FormBuilder({ initialData }: { initialData?: { title?: string, d
                       >
                         <Plus className="h-3 w-3 mr-1" /> Add Option
                       </Button>
+                    </div>
+                  )}
+
+                  {/* Advanced Logic */}
+                  {index > 0 && (
+                    <div className="pt-4 mt-4 border-t border-dashed">
+                      <Label className="text-xs text-muted-foreground mb-2 block">Advanced Logic (Optional)</Label>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <Label className="text-sm shrink-0">Show if</Label>
+                        <Select 
+                          value={field.condition?.dependentFieldId || "none"}
+                          onValueChange={(val) => {
+                            if (val === "none") {
+                              updateField(field.id, { condition: undefined })
+                            } else {
+                              updateField(field.id, { 
+                                condition: { 
+                                  dependentFieldId: val, 
+                                  operator: field.condition?.operator || "equals", 
+                                  value: field.condition?.value || "" 
+                                } 
+                              })
+                            }
+                          }}
+                        >
+                          <SelectTrigger className="w-[180px] h-9">
+                            <SelectValue placeholder="Select field..." />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="none">Always Show</SelectItem>
+                            {fields.slice(0, index).map(prevField => (
+                              <SelectItem key={prevField.id} value={prevField.id}>
+                                {prevField.label || "Untitled Field"}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+
+                        {field.condition && (
+                          <>
+                            <Select
+                              value={field.condition.operator}
+                              onValueChange={(val: any) => updateField(field.id, { condition: { ...field.condition!, operator: val } })}
+                            >
+                              <SelectTrigger className="w-[120px] h-9">
+                                <SelectValue />
+                              </SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value="equals">Equals</SelectItem>
+                                <SelectItem value="not_equals">Not Equals</SelectItem>
+                                <SelectItem value="contains">Contains</SelectItem>
+                              </SelectContent>
+                            </Select>
+                            <Input 
+                              placeholder="Value..." 
+                              value={field.condition.value}
+                              onChange={(e) => updateField(field.id, { condition: { ...field.condition!, value: e.target.value } })}
+                              className="w-[150px] h-9"
+                            />
+                          </>
+                        )}
+                      </div>
                     </div>
                   )}
                 </div>
