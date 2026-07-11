@@ -14,6 +14,10 @@ import { Switch } from "@/components/ui/switch"
 
 export default function SettingsPage() {
   const [isSending, setIsSending] = useState(false)
+  const [isSavingProfile, setIsSavingProfile] = useState(false)
+  const [isSavingCompany, setIsSavingCompany] = useState(false)
+  const [isSavingPrefs, setIsSavingPrefs] = useState(false)
+  const [isSavingSmsConfig, setIsSavingSmsConfig] = useState(false)
 
   const handleSendSMS = (e: React.FormEvent) => {
     e.preventDefault()
@@ -22,6 +26,38 @@ export default function SettingsPage() {
       setIsSending(false)
       toast.success("SMS sent successfully to client via sms.gonlinesites.com/app")
     }, 1000)
+  }
+
+  const handleSaveProfile = () => {
+    setIsSavingProfile(true)
+    setTimeout(() => {
+      setIsSavingProfile(false)
+      toast.success("Profile saved successfully.")
+    }, 800)
+  }
+
+  const handleSaveCompany = () => {
+    setIsSavingCompany(true)
+    setTimeout(() => {
+      setIsSavingCompany(false)
+      toast.success("Company details updated.")
+    }, 800)
+  }
+
+  const handleSavePrefs = () => {
+    setIsSavingPrefs(true)
+    setTimeout(() => {
+      setIsSavingPrefs(false)
+      toast.success("Notification preferences saved.")
+    }, 800)
+  }
+
+  const handleSaveSmsConfig = () => {
+    setIsSavingSmsConfig(true)
+    setTimeout(() => {
+      setIsSavingSmsConfig(false)
+      toast.success("SMS configuration saved.")
+    }, 800)
   }
 
   return (
@@ -65,7 +101,7 @@ export default function SettingsPage() {
                 <Label htmlFor="email">Email Address</Label>
                 <Input id="email" type="email" defaultValue="admin@byteforge.com" />
               </div>
-              <Button>Save Changes</Button>
+              <Button onClick={handleSaveProfile} isLoading={isSavingProfile}>Save Changes</Button>
             </CardContent>
           </Card>
         </TabsContent>
@@ -91,7 +127,7 @@ export default function SettingsPage() {
                 <Label htmlFor="address">Address</Label>
                 <Textarea id="address" defaultValue="123 Tech Lane, Suite 100&#10;San Francisco, CA 94105" />
               </div>
-              <Button>Update Company Info</Button>
+              <Button onClick={handleSaveCompany} isLoading={isSavingCompany}>Update Company Info</Button>
             </CardContent>
           </Card>
         </TabsContent>
@@ -126,7 +162,7 @@ export default function SettingsPage() {
                 </div>
                 <Switch />
               </div>
-              <Button>Save Preferences</Button>
+              <Button onClick={handleSavePrefs} isLoading={isSavingPrefs}>Save Preferences</Button>
             </CardContent>
           </Card>
         </TabsContent>
@@ -171,7 +207,7 @@ export default function SettingsPage() {
                   <Label htmlFor="smsApiKey">API Key</Label>
                   <Input id="smsApiKey" type="password" placeholder="Enter your API key" defaultValue="sk_test_123456789" />
                 </div>
-                <Button>Save Configuration</Button>
+                <Button onClick={handleSaveSmsConfig} isLoading={isSavingSmsConfig}>Save Configuration</Button>
               </CardContent>
             </Card>
 
