@@ -237,12 +237,12 @@ export function FormBuilder({ initialData }: { initialData?: { title?: string, d
                         <Select 
                           value={field.condition?.dependentFieldId || "none"}
                           onValueChange={(val) => {
-                            if (val === "none") {
+                            if (val === "none" || !val) {
                               updateField(field.id, { condition: undefined })
                             } else {
                               updateField(field.id, { 
                                 condition: { 
-                                  dependentFieldId: val, 
+                                  dependentFieldId: val as string, 
                                   operator: field.condition?.operator || "equals", 
                                   value: field.condition?.value || "" 
                                 } 
