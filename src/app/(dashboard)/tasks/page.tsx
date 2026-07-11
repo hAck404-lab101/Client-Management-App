@@ -129,7 +129,8 @@ export default function TasksPage() {
                   </div>
                 </CardContent>
               </Card>
-            ))}
+              ))
+            )}
           </div>
         </div>
 
@@ -165,7 +166,8 @@ export default function TasksPage() {
                   </div>
                 </CardContent>
               </Card>
-            ))}
+              ))
+            )}
           </div>
         </div>
 
