@@ -22,11 +22,14 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
+import { useProjects } from "@/hooks/use-projects"
 
 const tasks: any[] = []
 
 
 export default function TasksPage() {
+  const { projects, isLoading: projectsLoading } = useProjects()
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -62,8 +65,17 @@ export default function TasksPage() {
                     <SelectValue placeholder="Select project" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="1">E-Commerce Website Redesign</SelectItem>
-                    <SelectItem value="2">Mobile App Development</SelectItem>
+                    {projectsLoading ? (
+                      <SelectItem disabled value="loading">Loading...</SelectItem>
+                    ) : projects.length === 0 ? (
+                      <SelectItem disabled value="none">No projects available</SelectItem>
+                    ) : (
+                      projects.map((p) => (
+                        <SelectItem key={p.id} value={p.id}>
+                          {p.name}
+                        </SelectItem>
+                      ))
+                    )}
                   </SelectContent>
                 </Select>
               </div>

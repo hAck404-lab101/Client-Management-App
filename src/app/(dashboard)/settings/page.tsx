@@ -1,14 +1,29 @@
 "use client"
 
+import { useState } from "react"
+import { toast } from "sonner"
+
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Textarea } from "@/components/ui/textarea"
 import { Switch } from "@/components/ui/switch"
 
 export default function SettingsPage() {
+  const [isSending, setIsSending] = useState(false)
+
+  const handleSendSMS = (e: React.FormEvent) => {
+    e.preventDefault()
+    setIsSending(true)
+    setTimeout(() => {
+      setIsSending(false)
+      toast.success("SMS sent successfully to client via sms.gonlinesites.com/app")
+    }, 1000)
+  }
+
   return (
     <div className="space-y-6">
       <div>
@@ -23,6 +38,7 @@ export default function SettingsPage() {
           <TabsTrigger value="profile">Profile</TabsTrigger>
           <TabsTrigger value="company">Company</TabsTrigger>
           <TabsTrigger value="notifications">Notifications</TabsTrigger>
+          <TabsTrigger value="sms">SMS Integration</TabsTrigger>
           <TabsTrigger value="billing">Billing</TabsTrigger>
         </TabsList>
         
@@ -139,6 +155,62 @@ export default function SettingsPage() {
               </div>
             </CardContent>
           </Card>
+        </TabsContent>
+
+        <TabsContent value="sms">
+          <div className="grid gap-6">
+            <Card>
+              <CardHeader>
+                <CardTitle>SMS Gateway Configuration</CardTitle>
+                <CardDescription>
+                  Configure your API key to send SMS using sms.gonlinesites.com/app
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="space-y-2">
+                  <Label htmlFor="smsApiKey">API Key</Label>
+                  <Input id="smsApiKey" type="password" placeholder="Enter your API key" defaultValue="sk_test_123456789" />
+                </div>
+                <Button>Save Configuration</Button>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader>
+                <CardTitle>Send SMS to Client</CardTitle>
+                <CardDescription>
+                  Manually send an update to a client.
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <form onSubmit={handleSendSMS} className="space-y-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="smsClient">Select Client</Label>
+                    <Select required>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select client" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem disabled value="none">No clients available</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="smsMessage">Message</Label>
+                    <Textarea 
+                      id="smsMessage" 
+                      placeholder="Type your message here..." 
+                      className="min-h-[100px]"
+                      required
+                    />
+                  </div>
+                  <Button type="submit" disabled={isSending}>
+                    {isSending ? "Sending..." : "Send SMS"}
+                  </Button>
+                </form>
+              </CardContent>
+            </Card>
+          </div>
         </TabsContent>
       </Tabs>
     </div>

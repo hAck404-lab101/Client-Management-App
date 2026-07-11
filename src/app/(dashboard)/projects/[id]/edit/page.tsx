@@ -1,9 +1,13 @@
+"use client"
+
 import { ChevronLeft, Save } from "lucide-react"
 import Link from "next/link"
+import { useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
+import { useClients } from "@/hooks/use-clients"
 import {
   Select,
   SelectContent,
@@ -13,6 +17,8 @@ import {
 } from "@/components/ui/select"
 
 export default function EditProjectPage({ params }: { params: { id: string } }) {
+  const { clients, isLoading } = useClients()
+
   return (
     <div className="max-w-3xl mx-auto space-y-6">
       <div className="flex items-center justify-between">
@@ -52,8 +58,17 @@ export default function EditProjectPage({ params }: { params: { id: string } }) 
                 <SelectValue placeholder="Select a client" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="1">Acme Corp</SelectItem>
-                <SelectItem value="2">Globex Inc</SelectItem>
+                {isLoading ? (
+                  <SelectItem disabled value="loading">Loading...</SelectItem>
+                ) : clients.length === 0 ? (
+                  <SelectItem disabled value="none">No clients available</SelectItem>
+                ) : (
+                  clients.map((c) => (
+                    <SelectItem key={c.id} value={c.id}>
+                      {c.company_name || `${c.first_name} ${c.last_name}`}
+                    </SelectItem>
+                  ))
+                )}
                 <SelectItem value="new">+ Add New Client</SelectItem>
               </SelectContent>
             </Select>

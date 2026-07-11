@@ -35,13 +35,17 @@ import {
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
-  DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { useClients } from "@/hooks/use-clients"
+import { useProjects } from "@/hooks/use-projects"
 
 const payments: any[] = []
 
 export default function PaymentsPage() {
+  const { clients, isLoading: clientsLoading } = useClients()
+  const { projects, isLoading: projectsLoading } = useProjects()
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -73,8 +77,17 @@ export default function PaymentsPage() {
                     <SelectValue placeholder="Select client" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="1">Acme Corp</SelectItem>
-                    <SelectItem value="2">Globex Inc</SelectItem>
+                    {clientsLoading ? (
+                      <SelectItem disabled value="loading">Loading...</SelectItem>
+                    ) : clients.length === 0 ? (
+                      <SelectItem disabled value="none">No clients available</SelectItem>
+                    ) : (
+                      clients.map((c) => (
+                        <SelectItem key={c.id} value={c.id}>
+                          {c.company_name || `${c.first_name} ${c.last_name}`}
+                        </SelectItem>
+                      ))
+                    )}
                   </SelectContent>
                 </Select>
               </div>
@@ -85,8 +98,17 @@ export default function PaymentsPage() {
                     <SelectValue placeholder="Select project" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="1">E-Commerce Website Redesign</SelectItem>
-                    <SelectItem value="2">Mobile App Development</SelectItem>
+                    {projectsLoading ? (
+                      <SelectItem disabled value="loading">Loading...</SelectItem>
+                    ) : projects.length === 0 ? (
+                      <SelectItem disabled value="none">No projects available</SelectItem>
+                    ) : (
+                      projects.map((p) => (
+                        <SelectItem key={p.id} value={p.id}>
+                          {p.name}
+                        </SelectItem>
+                      ))
+                    )}
                   </SelectContent>
                 </Select>
               </div>

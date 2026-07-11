@@ -36,10 +36,13 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
+import { useClients } from "@/hooks/use-clients"
 
 const files: any[] = []
 
 export default function FilesPage() {
+  const { clients, isLoading } = useClients()
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -75,9 +78,17 @@ export default function FilesPage() {
                     <SelectValue placeholder="Select client" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="1">Acme Corp</SelectItem>
-                    <SelectItem value="2">Globex Inc</SelectItem>
-                    <SelectItem value="none">No Client (General)</SelectItem>
+                    {isLoading ? (
+                      <SelectItem disabled value="loading">Loading...</SelectItem>
+                    ) : clients.length === 0 ? (
+                      <SelectItem disabled value="none">No clients available</SelectItem>
+                    ) : (
+                      clients.map((c) => (
+                        <SelectItem key={c.id} value={c.id}>
+                          {c.company_name || `${c.first_name} ${c.last_name}`}
+                        </SelectItem>
+                      ))
+                    )}
                   </SelectContent>
                 </Select>
               </div>

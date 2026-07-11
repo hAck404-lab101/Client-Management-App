@@ -2,16 +2,32 @@
 
 import { useState } from "react"
 import Link from "next/link"
-import { usePathname } from "next/navigation"
+import { usePathname, useRouter } from "next/navigation"
 import { Menu, Building2, Bell, Settings, LogOut } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet"
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog"
 import { sidebarItems } from "@/components/layout/sidebar"
 import { cn } from "@/lib/utils"
 
 export function MobileNav() {
   const [open, setOpen] = useState(false)
+  const [showLogoutDialog, setShowLogoutDialog] = useState(false)
   const pathname = usePathname()
+  const router = useRouter()
+
+  const handleLogout = () => {
+    setShowLogoutDialog(false)
+    setOpen(false)
+    router.push('/login')
+  }
 
   return (
     <Sheet open={open} onOpenChange={setOpen}>
@@ -84,7 +100,7 @@ export function MobileNav() {
               Settings
             </Link>
             <button
-              onClick={() => setOpen(false)}
+              onClick={() => setShowLogoutDialog(true)}
               className="flex w-full items-center gap-3 px-3 py-2 rounded-md text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
             >
               <LogOut className="h-4 w-4" />
@@ -93,6 +109,21 @@ export function MobileNav() {
           </div>
         </div>
       </SheetContent>
+
+      <Dialog open={showLogoutDialog} onOpenChange={setShowLogoutDialog}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Log out</DialogTitle>
+            <DialogDescription>
+              Are you sure you want to log out of your account?
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setShowLogoutDialog(false)}>Cancel</Button>
+            <Button variant="destructive" onClick={handleLogout}>Log out</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </Sheet>
   )
 }

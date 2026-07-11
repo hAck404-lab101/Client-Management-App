@@ -22,10 +22,13 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
+import { useClients } from "@/hooks/use-clients"
 
 const meetings: any[] = []
 
 export default function MeetingsPage() {
+  const { clients, isLoading } = useClients()
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -61,8 +64,17 @@ export default function MeetingsPage() {
                     <SelectValue placeholder="Select client" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="1">Acme Corp</SelectItem>
-                    <SelectItem value="2">Globex Inc</SelectItem>
+                    {isLoading ? (
+                      <SelectItem disabled value="loading">Loading...</SelectItem>
+                    ) : clients.length === 0 ? (
+                      <SelectItem disabled value="none">No clients available</SelectItem>
+                    ) : (
+                      clients.map((c) => (
+                        <SelectItem key={c.id} value={c.id}>
+                          {c.company_name || `${c.first_name} ${c.last_name}`}
+                        </SelectItem>
+                      ))
+                    )}
                   </SelectContent>
                 </Select>
               </div>
