@@ -147,7 +147,7 @@ export function FormBuilder({ initialData }: { initialData?: { title?: string, d
                     </div>
                   ))}
                 </div>
-                <Button className="w-full">Submit</Button>
+                <Button>Submit</Button>
               </div>
             </DialogContent>
           </Dialog>

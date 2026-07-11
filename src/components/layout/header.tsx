@@ -40,6 +40,10 @@ export function Header() {
         <MobileNav />
       </div>
 
+      <div className="absolute left-1/2 -translate-x-1/2 font-semibold text-sm md:text-base">
+        Byteforge LLC
+      </div>
+
       <div className="hidden md:flex flex-1 max-w-md">
         <div className="relative w-full">
           <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />

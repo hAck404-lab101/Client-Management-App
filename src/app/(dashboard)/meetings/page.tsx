@@ -151,14 +151,14 @@ export default function MeetingsPage() {
                   </div>
                 </div>
                 
-                <div className="mt-6 flex gap-2">
+                <div className="mt-6 flex flex-wrap gap-2">
                   {meeting.status === "scheduled" ? (
                     <>
-                      <Button variant="outline" className="w-full">Reschedule</Button>
-                      <Button className="w-full">Join Now</Button>
+                      <Button variant="outline">Reschedule</Button>
+                      <Button>Join Now</Button>
                     </>
                   ) : (
-                    <Button variant="outline" className="w-full">View Notes</Button>
+                    <Button variant="outline">View Notes</Button>
                   )}
                 </div>
               </CardContent>

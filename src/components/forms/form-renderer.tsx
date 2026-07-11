@@ -119,7 +119,7 @@ export function FormRenderer() {
       </div>
 
       <div className="pt-4">
-        <Button type="submit" size="lg" className="w-full sm:w-auto" disabled={isSubmitting}>
+        <Button type="submit" size="lg" disabled={isSubmitting}>
           {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
           Submit Form
         </Button>
